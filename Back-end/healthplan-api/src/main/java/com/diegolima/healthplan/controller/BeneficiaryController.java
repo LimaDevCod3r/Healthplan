@@ -2,15 +2,15 @@ package com.diegolima.healthplan.controller;
 
 import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
+import com.diegolima.healthplan.dto.output.PaginatedOutput;
 import com.diegolima.healthplan.service.BeneficiaryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Controller
 @RequestMapping("/api/beneficiaries")
@@ -20,8 +20,8 @@ public class BeneficiaryController {
     private final BeneficiaryService beneficiaryService;
 
     @GetMapping
-    public ResponseEntity<List<BeneficiaryOutput>> findAll() {
-        return ResponseEntity.ok().body(beneficiaryService.findAll());
+    public ResponseEntity<PaginatedOutput<BeneficiaryOutput>> findAll(Pageable pageable) {
+        return ResponseEntity.ok().body(beneficiaryService.findAll(pageable));
     }
 
     @GetMapping("/{id}")

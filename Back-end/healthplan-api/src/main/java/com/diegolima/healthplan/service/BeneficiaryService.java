@@ -2,9 +2,13 @@ package com.diegolima.healthplan.service;
 
 import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
+import com.diegolima.healthplan.dto.output.PaginatedOutput;
 import com.diegolima.healthplan.mapper.BeneficiaryMapper;
+import com.diegolima.healthplan.mapper.PaginationMapper;
 import com.diegolima.healthplan.repository.BeneficiaryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +19,7 @@ public class BeneficiaryService {
 
     private final BeneficiaryRepository beneficiaryRepository;
     private final BeneficiaryMapper beneficiaryMapper;
+    private final PaginationMapper paginationMapper;
 
 
     public BeneficiaryOutput create(BeneficiaryCreateInput beneficiaryCreateInput) {
@@ -34,10 +39,12 @@ public class BeneficiaryService {
     }
 
 
-    public List<BeneficiaryOutput> findAll() {
-        var beneficiaries = beneficiaryRepository.findAll();
-        return beneficiaries.stream().map(beneficiaryMapper::toResponse).toList();
+    public PaginatedOutput<BeneficiaryOutput> findAll(Pageable pageable) {
+        var beneficiariesPage = beneficiaryRepository.findAll(pageable);
 
+        return paginationMapper.toResponse(
+                beneficiariesPage, beneficiaryMapper::toResponse
+        );
     }
 
     public BeneficiaryOutput findById(Long id) {
