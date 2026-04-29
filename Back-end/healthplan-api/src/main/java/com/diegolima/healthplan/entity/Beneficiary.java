@@ -1,6 +1,7 @@
 package com.diegolima.healthplan.entity;
 
 import com.diegolima.healthplan.entity.enums.BeneficiaryStatus;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -29,7 +30,8 @@ public class Beneficiary {
     private String cpf;
 
     @Column(name = "date_of_birth")
-    private LocalDate DateOfBirth;
+    @JsonFormat(shape = JsonFormat.Shape.STRING,pattern = "dd/MM/yyyy") // Brazilian date format -> 01/05/1996
+    private LocalDate dateOfBirth;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false,length = 20)
