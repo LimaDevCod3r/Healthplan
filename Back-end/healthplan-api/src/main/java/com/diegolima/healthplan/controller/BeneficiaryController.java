@@ -1,6 +1,7 @@
 package com.diegolima.healthplan.controller;
 
 import com.diegolima.healthplan.dto.input.BeneficiaryInput;
+import com.diegolima.healthplan.dto.input.BeneficiaryStatusInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
 import com.diegolima.healthplan.dto.output.PaginatedOutput;
 import com.diegolima.healthplan.service.BeneficiaryService;
@@ -44,6 +45,12 @@ public class BeneficiaryController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         beneficiaryService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> updateStatus(@PathVariable Long id, @Valid @RequestBody BeneficiaryStatusInput input) {
+        beneficiaryService.updateStatus(id, input);
         return ResponseEntity.noContent().build();
     }
 }

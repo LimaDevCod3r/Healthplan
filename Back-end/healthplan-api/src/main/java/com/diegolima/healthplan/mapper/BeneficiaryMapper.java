@@ -19,7 +19,7 @@ public class BeneficiaryMapper {
                 .name(request.name())
                 .cpf(request.cpf())
                 .dateOfBirth(request.dateOfBirth())
-                .status(BeneficiaryStatus.valueOf(request.status().toUpperCase()))
+                .status(BeneficiaryStatus.fromString(request.status()))
                 .build();
 
     }
@@ -35,7 +35,7 @@ public class BeneficiaryMapper {
                 .name(beneficiary.getName())
                 .cpf(beneficiary.getCpf())
                 .dateOfBirth(beneficiary.getDateOfBirth())
-                .status(String.valueOf(beneficiary.getStatus()).toUpperCase())
+                .status(String.valueOf(beneficiary.getStatus().name()))
                 .build();
 
     }
