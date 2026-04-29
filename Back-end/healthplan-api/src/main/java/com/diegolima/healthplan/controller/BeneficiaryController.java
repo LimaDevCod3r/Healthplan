@@ -20,7 +20,7 @@ public class BeneficiaryController {
     private final BeneficiaryService beneficiaryService;
 
     @GetMapping
-    public ResponseEntity<PaginatedOutput<BeneficiaryOutput>> findAll(Pageable pageable) {
+    public ResponseEntity<PaginatedOutput<BeneficiaryOutput>> update(Pageable pageable) {
         return ResponseEntity.ok().body(beneficiaryService.findAll(pageable));
     }
 
@@ -36,8 +36,14 @@ public class BeneficiaryController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> findAll(@PathVariable Long id, @Valid @RequestBody BeneficiaryInput beneficiary) {
+    public ResponseEntity<Void> update(@PathVariable Long id, @Valid @RequestBody BeneficiaryInput beneficiary) {
         beneficiaryService.updateById(id, beneficiary);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        beneficiaryService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }

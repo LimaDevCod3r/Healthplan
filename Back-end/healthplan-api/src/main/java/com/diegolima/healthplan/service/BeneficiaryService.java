@@ -20,25 +20,39 @@ public class BeneficiaryService {
     private final PaginationMapper paginationMapper;
 
 
-    public BeneficiaryOutput create(BeneficiaryInput beneficiaryInput) {
+    public BeneficiaryOutput create(BeneficiaryInput input) {
+        var beneficiaryOptional = beneficiaryRepository.findByCpf(input.cpf());
 
-        var beneficiary = beneficiaryRepository.findByCpf(beneficiaryInput.cpf());
+        if (beneficiaryOptional.isPresent()) {
+            var beneficiary = beneficiaryOptional.get();
 
-        if (beneficiary.isPresent()) {
-            throw new RuntimeException("CPF is already registered in the system.");
+            return switch (beneficiary.getStatus()) {
+                case ACTIVE -> throw new RuntimeException("CPF is already registered in the system.");
+
+                case SUSPENDED -> throw new RuntimeException("Beneficiary is suspended and cannot be created again.");
+
+                case INACTIVE -> {
+                    beneficiary.setName(input.name());
+                    beneficiary.setCpf(input.cpf());
+                    beneficiary.setDateOfBirth(input.dateOfBirth());
+                    beneficiary.setStatus(BeneficiaryStatus.ACTIVE);
+
+                    var reactivatedBeneficiary = beneficiaryRepository.save(beneficiary);
+
+                    yield beneficiaryMapper.toResponse(reactivatedBeneficiary);
+                }
+            };
         }
 
-        var entity = beneficiaryMapper.toEntity(
-                beneficiaryInput
-        );
+        var entity = beneficiaryMapper.toEntity(input);
+        var savedBeneficiary = beneficiaryRepository.save(entity);
 
-        return beneficiaryMapper.toResponse(beneficiaryRepository.save(entity));
-
+        return beneficiaryMapper.toResponse(savedBeneficiary);
     }
 
 
     public PaginatedOutput<BeneficiaryOutput> findAll(Pageable pageable) {
-        var beneficiariesPage = beneficiaryRepository.findAll(pageable);
+        var beneficiariesPage = beneficiaryRepository.findAllByStatusNot(BeneficiaryStatus.INACTIVE, pageable);
 
         return paginationMapper.toResponse(
                 beneficiariesPage, beneficiaryMapper::toResponse
@@ -46,15 +60,14 @@ public class BeneficiaryService {
     }
 
     public BeneficiaryOutput findById(Long id) {
-        var beneficiary = beneficiaryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("beneficiary not found")
-                );
+        var beneficiary = beneficiaryRepository.findByIdAndStatusNot(id, BeneficiaryStatus.INACTIVE)
+                .orElseThrow(() -> new RuntimeException("Beneficiary not found"));
 
         return beneficiaryMapper.toResponse(beneficiary);
     }
 
     public void updateById(Long id, BeneficiaryInput input) {
-        var beneficiary = beneficiaryRepository.findById(id)
+        var beneficiary = beneficiaryRepository.findByIdAndStatusNot(id, BeneficiaryStatus.INACTIVE)
                 .orElseThrow(() -> new RuntimeException("Beneficiary not found"));
 
         var cpfAlreadyUsedByAnotherBeneficiary =
@@ -72,6 +85,16 @@ public class BeneficiaryService {
         var updatedBeneficiary = beneficiaryRepository.save(beneficiary);
 
         beneficiaryMapper.toResponse(updatedBeneficiary);
+    }
+
+
+    public void deleteById(Long id) {
+        var beneficiary = beneficiaryRepository.findByIdAndStatusNot(id, BeneficiaryStatus.INACTIVE)
+                .orElseThrow(() -> new RuntimeException("Beneficiary not found"));
+
+        beneficiary.setStatus(BeneficiaryStatus.INACTIVE);
+
+        beneficiaryRepository.save(beneficiary);
     }
 
 }
