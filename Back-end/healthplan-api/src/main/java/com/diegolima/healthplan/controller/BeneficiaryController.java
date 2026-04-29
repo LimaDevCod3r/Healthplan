@@ -1,7 +1,10 @@
 package com.diegolima.healthplan.controller;
 
+import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
+import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
 import com.diegolima.healthplan.entity.Beneficiary;
 import com.diegolima.healthplan.service.BeneficiaryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +21,7 @@ public class BeneficiaryController {
     private final BeneficiaryService beneficiaryService;
 
     @PostMapping
-    public ResponseEntity<Beneficiary> create(@RequestBody Beneficiary beneficiary){
+    public ResponseEntity<BeneficiaryOutput> create(@Valid @RequestBody BeneficiaryCreateInput beneficiary){
         return  ResponseEntity.status(HttpStatus.CREATED).body(beneficiaryService.create(beneficiary));
     }
 

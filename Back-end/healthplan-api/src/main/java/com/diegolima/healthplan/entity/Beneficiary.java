@@ -30,7 +30,6 @@ public class Beneficiary {
     private String cpf;
 
     @Column(name = "date_of_birth")
-    @JsonFormat(shape = JsonFormat.Shape.STRING,pattern = "dd/MM/yyyy") // Brazilian date format -> 01/05/1996
     private LocalDate dateOfBirth;
 
     @Enumerated(EnumType.STRING)
