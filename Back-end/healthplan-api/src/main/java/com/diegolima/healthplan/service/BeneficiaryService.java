@@ -1,5 +1,6 @@
 package com.diegolima.healthplan.service;
 
+import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
 import com.diegolima.healthplan.dto.input.BeneficiaryInput;
 import com.diegolima.healthplan.dto.input.BeneficiaryStatusInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
@@ -21,7 +22,7 @@ public class BeneficiaryService {
     private final PaginationMapper paginationMapper;
 
 
-    public BeneficiaryOutput create(BeneficiaryInput input) {
+    public BeneficiaryOutput create(BeneficiaryCreateInput input) {
         var beneficiaryOptional = beneficiaryRepository.findByCpf(input.cpf());
 
         if (beneficiaryOptional.isPresent()) {
@@ -78,14 +79,8 @@ public class BeneficiaryService {
             throw new RuntimeException("CPF is already registered for another beneficiary.");
         }
 
-        beneficiary.setName(input.name());
-        beneficiary.setCpf(input.cpf());
-        beneficiary.setDateOfBirth(input.dateOfBirth());
-        beneficiary.setStatus(BeneficiaryStatus.fromString(input.status()));
-
-        var updatedBeneficiary = beneficiaryRepository.save(beneficiary);
-
-        beneficiaryMapper.toResponse(updatedBeneficiary);
+        beneficiaryMapper.updateEntity(beneficiary, input);
+        beneficiaryRepository.save(beneficiary);
     }
 
 

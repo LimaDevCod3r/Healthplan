@@ -1,5 +1,6 @@
 package com.diegolima.healthplan.controller;
 
+import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
 import com.diegolima.healthplan.dto.input.BeneficiaryInput;
 import com.diegolima.healthplan.dto.input.BeneficiaryStatusInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
@@ -32,7 +33,7 @@ public class BeneficiaryController {
 
 
     @PostMapping
-    public ResponseEntity<BeneficiaryOutput> create(@Valid @RequestBody BeneficiaryInput beneficiary) {
+    public ResponseEntity<BeneficiaryOutput> create(@Valid @RequestBody BeneficiaryCreateInput beneficiary) {
         return ResponseEntity.status(HttpStatus.CREATED).body(beneficiaryService.create(beneficiary));
     }
 
