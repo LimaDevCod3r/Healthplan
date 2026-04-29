@@ -1,6 +1,6 @@
 package com.diegolima.healthplan.mapper;
 
-import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
+import com.diegolima.healthplan.dto.input.BeneficiaryInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
 import com.diegolima.healthplan.entity.Beneficiary;
 import com.diegolima.healthplan.entity.enums.BeneficiaryStatus;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class BeneficiaryMapper {
 
-    public Beneficiary toEntity(BeneficiaryCreateInput request) {
+    public Beneficiary toEntity(BeneficiaryInput request) {
 
         if (request == null) {
             return null;

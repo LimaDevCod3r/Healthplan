@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> {
 
     Optional<Beneficiary> findByCpf(String cpf);
+    boolean existsByCpfAndIdNot(String cpf, Long id);
+
 }

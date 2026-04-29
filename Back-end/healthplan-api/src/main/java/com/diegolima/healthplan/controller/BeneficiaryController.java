@@ -1,6 +1,6 @@
 package com.diegolima.healthplan.controller;
 
-import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
+import com.diegolima.healthplan.dto.input.BeneficiaryInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
 import com.diegolima.healthplan.dto.output.PaginatedOutput;
 import com.diegolima.healthplan.service.BeneficiaryService;
@@ -31,7 +31,13 @@ public class BeneficiaryController {
 
 
     @PostMapping
-    public ResponseEntity<BeneficiaryOutput> create(@Valid @RequestBody BeneficiaryCreateInput beneficiary) {
+    public ResponseEntity<BeneficiaryOutput> create(@Valid @RequestBody BeneficiaryInput beneficiary) {
         return ResponseEntity.status(HttpStatus.CREATED).body(beneficiaryService.create(beneficiary));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> findAll(@PathVariable Long id, @Valid @RequestBody BeneficiaryInput beneficiary) {
+        beneficiaryService.updateById(id, beneficiary);
+        return ResponseEntity.noContent().build();
     }
 }

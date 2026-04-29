@@ -1,17 +1,15 @@
 package com.diegolima.healthplan.service;
 
-import com.diegolima.healthplan.dto.input.BeneficiaryCreateInput;
+import com.diegolima.healthplan.dto.input.BeneficiaryInput;
 import com.diegolima.healthplan.dto.output.BeneficiaryOutput;
 import com.diegolima.healthplan.dto.output.PaginatedOutput;
+import com.diegolima.healthplan.entity.enums.BeneficiaryStatus;
 import com.diegolima.healthplan.mapper.BeneficiaryMapper;
 import com.diegolima.healthplan.mapper.PaginationMapper;
 import com.diegolima.healthplan.repository.BeneficiaryRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -22,16 +20,16 @@ public class BeneficiaryService {
     private final PaginationMapper paginationMapper;
 
 
-    public BeneficiaryOutput create(BeneficiaryCreateInput beneficiaryCreateInput) {
+    public BeneficiaryOutput create(BeneficiaryInput beneficiaryInput) {
 
-        var beneficiary = beneficiaryRepository.findByCpf(beneficiaryCreateInput.cpf());
+        var beneficiary = beneficiaryRepository.findByCpf(beneficiaryInput.cpf());
 
         if (beneficiary.isPresent()) {
             throw new RuntimeException("CPF is already registered in the system.");
         }
 
         var entity = beneficiaryMapper.toEntity(
-                beneficiaryCreateInput
+                beneficiaryInput
         );
 
         return beneficiaryMapper.toResponse(beneficiaryRepository.save(entity));
@@ -53,6 +51,27 @@ public class BeneficiaryService {
                 );
 
         return beneficiaryMapper.toResponse(beneficiary);
+    }
+
+    public void updateById(Long id, BeneficiaryInput input) {
+        var beneficiary = beneficiaryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Beneficiary not found"));
+
+        var cpfAlreadyUsedByAnotherBeneficiary =
+                beneficiaryRepository.existsByCpfAndIdNot(input.cpf(), id);
+
+        if (cpfAlreadyUsedByAnotherBeneficiary) {
+            throw new RuntimeException("CPF is already registered for another beneficiary.");
+        }
+
+        beneficiary.setName(input.name());
+        beneficiary.setCpf(input.cpf());
+        beneficiary.setDateOfBirth(input.dateOfBirth());
+        beneficiary.setStatus(BeneficiaryStatus.valueOf(input.status()));
+
+        var updatedBeneficiary = beneficiaryRepository.save(beneficiary);
+
+        beneficiaryMapper.toResponse(updatedBeneficiary);
     }
 
 }

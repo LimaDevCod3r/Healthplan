@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
-public record BeneficiaryCreateInput(
+public record BeneficiaryInput(
         @NotBlank(message = "Name is required")
         @Size(min = 3, max = 150, message = "Name must be between 3 and 150 characters long.")
         String name,
