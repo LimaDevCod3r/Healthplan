@@ -7,6 +7,8 @@ import com.diegolima.healthplan.repository.BeneficiaryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class BeneficiaryService {
@@ -29,6 +31,21 @@ public class BeneficiaryService {
 
         return beneficiaryMapper.toResponse(beneficiaryRepository.save(entity));
 
+    }
+
+
+    public List<BeneficiaryOutput> findAll() {
+        var beneficiaries = beneficiaryRepository.findAll();
+        return beneficiaries.stream().map(beneficiaryMapper::toResponse).toList();
+
+    }
+
+    public BeneficiaryOutput findById(Long id) {
+        var beneficiary = beneficiaryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("beneficiary not found")
+                );
+
+        return beneficiaryMapper.toResponse(beneficiary);
     }
 
 }
